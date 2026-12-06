@@ -40,13 +40,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -o RA_Shader_Tools_Screen_Color_Engine_GitHub_Fix.zip -d project
+
       - name: Build APK
-        run: gradle -p source/RA_Shader_Android assembleDebug
+        run: gradle -p project assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: R-A-Shader-Tools
-          path: source/RA_Shader_Android/app/build/outputs/apk/debug/app-debug.apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
