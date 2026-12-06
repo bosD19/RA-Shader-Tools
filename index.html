@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10090b">
+<title>R-A Shader Tools</title>
+<style>
+:root{--red:#ed1c24;--bg:#090909;--panel:#171315;--muted:#a99da0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#451014 0,#10090b 42%,#080808 78%);color:#fff;font:15px system-ui,Arial,sans-serif}
+.wrap{max-width:560px;margin:auto;padding:18px 16px 34px}.top{text-align:center;padding:10px 0 20px}
+.logo{width:150px;height:150px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 0 18px #e21a2a66)}
+h1{margin:7px 0 0;font-size:27px;letter-spacing:2px;font-weight:900}h1 span{color:var(--red)}.sub{color:#c5b8bb;font-size:11px;letter-spacing:2px;margin-top:4px}
+.card{background:linear-gradient(145deg,#20191b,#100e0f);border:1px solid #462126;border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 10px 28px #0008}
+.heading{display:flex;align-items:center;justify-content:space-between;font-weight:800;margin-bottom:14px}.tag{font-size:10px;color:#ff777d;border:1px solid #76232a;padding:4px 8px;border-radius:30px;letter-spacing:1px}
+.control{margin:15px 0}.line{display:flex;justify-content:space-between;align-items:center;font-weight:650}.val{color:#ff646c;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);margin:12px 0 0;height:25px}
+select,button,.filebtn{border:1px solid #67232a;background:#211719;color:white;border-radius:11px;padding:12px;font-weight:700;font-size:13px}
+select{width:100%;margin-top:8px}button{cursor:pointer}.primary{background:linear-gradient(90deg,#a90f19,#f02a32);border:0;width:100%;padding:14px;font-size:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{width:100%}
+.note{color:#b7aaad;font-size:11px;line-height:1.55}.status{color:#ff737a;font-size:12px;min-height:18px;margin-top:10px}
+input[type=file]{display:none}.footer{text-align:center;color:#766a6d;font-size:10px;margin-top:20px;letter-spacing:1px}
+</style></head><body><main class="wrap">
+<header class="top"><img class="logo" src="ra_logo.png" alt="Original R-A logo"><h1><span>R-A</span> SHADER</h1><div class="sub">NBA 2K20 EDITION • GRAPHICS PRESET TOOL</div></header>
+<section class="card">
+<div class="heading">FLOATING ANDROID CONTROL <span class="tag">NO ROOT</span></div>
+<p class="note">Enable the movable R-A bubble. Its brightness slider changes Android's system screen brightness, including while using other apps and NBA 2K20. Android will ask you to grant overlay and modify-system-settings access.</p>
+<button class="primary" id="enableFloating">ENABLE FLOATING R-A BUTTON</button>
+<div class="status" id="floatingStatus">Floating control is not enabled yet.</div>
+</section>
+<section class="card"><div class="heading">SHADER CONTROLS <span class="tag">LIVE PRESET</span></div>
+<div id="controls"></div><button class="primary" id="save">SAVE CURRENT PRESET</button><div class="status" id="status"></div></section>
+<section class="card"><div class="heading">PRESET PROFILE</div>
+<select id="preset"><option value="balanced">R-A Balanced</option><option value="vivid">R-A Vivid</option><option value="cinematic">R-A Cinematic</option><option value="classic">Classic 2K</option><option value="custom">Custom</option></select>
+<div class="actions" style="margin-top:12px"><button id="apply">APPLY PROFILE</button><button id="reset">RESET VALUES</button></div></section>
+<section class="card"><div class="heading">CONFIGURATION FILES</div><div class="actions"><button id="export">EXPORT JSON</button><button id="importBtn">IMPORT JSON</button></div><input id="file" type="file" accept=".json,application/json"><p class="note">Export saves your slider values as a portable JSON preset. Import loads a previously exported R-A preset.</p></section>
+<section class="card"><div class="heading">ABOUT THIS BUILD</div><p class="note">The floating control can change Android system brightness across apps. Other values are saved as presets only; contrast, saturation, sharpness, vibrance, gamma and bloom are not applied to other apps or NBA 2K20 in this no-root build. Those effects require a supported display-processing pipeline or game integration.</p></section>
+<div class="footer">R-A TOOLS • BUILT FOR ANDROID</div></main>
+<script>
+const defs=[["Brightness",55],["Contrast",60],["Saturation",65],["Sharpness",50],["Vibrance",55],["Gamma",50],["Bloom",20]];
+const presets={balanced:[55,60,65,50,55,50,20],vivid:[58,72,82,65,78,48,28],cinematic:[48,72,58,62,52,46,18],classic:[55,55,58,42,45,52,8]};
+let values=defs.map(x=>x[1]);const controls=document.getElementById('controls');
+function render(){controls.innerHTML='';defs.forEach(([name],i)=>{let d=document.createElement('div');d.className='control';d.innerHTML=`<div class="line"><label>${name}</label><span class="val" id="v${i}">${values[i]}%</span></div><input aria-label="${name}" id="s${i}" type="range" min="0" max="100" value="${values[i]}">`;controls.appendChild(d);d.querySelector('input').addEventListener('input',e=>{values[i]=+e.target.value;document.getElementById('v'+i).textContent=values[i]+'%';document.getElementById('preset').value='custom';if(i===0&&window.Android){try{Android.setBrightness(values[i]);}catch(err){}}});});}
+function setStatus(t){document.getElementById('status').textContent=t}
+function sync(){defs.forEach((_,i)=>{document.getElementById('s'+i).value=values[i];document.getElementById('v'+i).textContent=values[i]+'%';})}
+render();
+document.getElementById('enableFloating').onclick=()=>{if(window.Android){try{Android.enableFloatingControls();document.getElementById('floatingStatus').textContent='Opening Android permission settings…';}catch(e){document.getElementById('floatingStatus').textContent='Could not start floating controls.';}}else{document.getElementById('floatingStatus').textContent='Open this tool inside the installed Android app.';}};
+document.getElementById('apply').onclick=()=>{let p=document.getElementById('preset').value;if(p!=='custom'){values=[...presets[p]];sync();setStatus('Applied '+document.getElementById('preset').selectedOptions[0].text+' profile.');}else setStatus('Custom values are active.');};
+document.getElementById('reset').onclick=()=>{values=defs.map(x=>x[1]);document.getElementById('preset').value='balanced';sync();setStatus('Values reset.');};
+document.getElementById('save').onclick=()=>{localStorage.setItem('ra_shader_values',JSON.stringify(values));setStatus('Preset saved on this device.');};
+document.getElementById('export').onclick=()=>{let data={app:'R-A Shader Tools',game:'NBA 2K20',version:1,values:Object.fromEntries(defs.map(([n],i)=>[n.toLowerCase(),values[i]]))};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='RA-NBA2K20-shader-preset.json';a.click();URL.revokeObjectURL(a.href);setStatus('Preset exported.');};
+document.getElementById('importBtn').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=async e=>{try{let j=JSON.parse(await e.target.files[0].text());let v=j.values;if(Array.isArray(v))values=v;else values=defs.map(([n],i)=>Number(v[n.toLowerCase()]??values[i]));values=values.map(x=>Math.max(0,Math.min(100,Number(x)||0)));sync();document.getElementById('preset').value='custom';setStatus('Preset imported successfully.');}catch(err){setStatus('Invalid preset file.');}};
+try{let saved=JSON.parse(localStorage.getItem('ra_shader_values'));if(Array.isArray(saved)&&saved.length===values.length){values=saved;sync();}}catch(e){}
+</script></body></html>
